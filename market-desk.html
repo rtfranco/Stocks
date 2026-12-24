@@ -37,10 +37,10 @@ dialog{background:var(--p);color:var(--ink);border:1px solid var(--l);border-rad
 /* ---------- things you may want to change ---------- */
 const FUNDS=['VTI','VXUS','XLV','SPY','VOO','QQQ'];           // these alert at a smaller move
 const ALERT={stock:7,fund:2.5};                               // percent move in a day
-const START={name:'Practice $1,500',h:[['VTI',2.3298,360.54],['VXUS',4.6302,77.75],['XLV',.4177,179.56],['KRMN',1.942,38.62],['FPS',3.1619,23.72],['HNGE',.5712,131.3]]};
+const START={name:'Practice $1,500',h:[['VTI',2.3298,360.54],['VXUS',4.6302,77.75],['XLV',.4177,179.56],['KRMN',1.942,38.62],['FPS',3.1619,23.72],['SPXC',.4746,158.04]]};
 const WATCH=['SPY','AAPL','AMZN','NVDA','MDA','CECO','IESC','ESE','ACCV','MASS','COHR','SYM'];
-const SCORES={date:'Dec 23, 2026',of6:[['KRMN',5.5],['FPS',5],['HNGE',4]],note:'Scores out of 6. They do not update by themselves. Copy new ones in from your Monday list.'};
-const EXIT={KRMN:'Cash flow turns negative again, debt keeps climbing, or the backlog shrinks.',FPS:'It cuts its forecast, orders fall two quarters in a row, or data center customers pull back.',HNGE:'Sales growth drops below 25%, it loses big clients, or profit margins shrink.'};
+const SCORES={date:'Dec 23, 2026',of6:[['FPS',6],['SPXC',5.5],['KRMN',5.5]],note:'Scores out of 6. They do not update by themselves. Copy new ones in from your Monday list.'};
+const EXIT={KRMN:'Cash flow turns negative again, debt keeps climbing, or the backlog shrinks.',FPS:'It cuts its forecast, orders fall two quarters in a row, or data center customers pull back.',SPXC:'Profit margins keep falling, the cooling backlog shrinks, or debt climbs again.'};
 // Hot stocks: starting list. The scan also adds your watchlist and companies whose insiders just bought.
 const SCAN=('KRMN FPS HNGE MDA CECO IESC ESE ACCV MASS SYM AADX CARL CDNA RCEL LIVN RKLB AVAV KTOS MRCY DCO VVX CW MOG.A HEI ATRO LOAR DRS PL RDW BWXT LEU OKLO GEV POWL AZZ STRL PRIM MYRG DY FIX EME AAON SPXC NXT ARRY SHLS FLNC BE ENS VICR AEIS CLS SANM FN TTMI CRDO ALAB SITM LSCC RMBS SLAB ONTO CAMT NVMI ACLS UCTT ICHR COHU AMBA PI IPGP LITE '
 +'HIMS TMDX PRCT GKOS INSP ITGR TNDM IRTC PEN MMSI LMAT UFPT ATEC AXGN BLFS HALO EXEL ADMA CORT CPRX LNTH ENSG PACS RDNT OPCH GH NTRA TEM DOCS WAY PGNY PRVA SGRY LFST '
@@ -51,6 +51,7 @@ const HOT={need:4,min:300,max:20000,hours:20};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),API='https://finnhub.io/api/v1';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('md_'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('md_'+k,JSON.stringify(v))}catch{}};
 const okT=t=>/^[A-Z]{1,5}([.][A-Z])?$/.test(t),usd=(v,s)=>(v<0?'-':s&&v>0?'+':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=v=>(v>0?'+':'')+v.toFixed(2)+'%',cl=v=>v>0?'up':v<0?'dn':'dim';
+{const o=load('port',null);if(o?.h?.some(h=>h[0]==='HNGE'&&h[1]===.5712&&h[2]===131.3)&&!o.h.some(h=>h[0]==='SPXC')){o.h=o.h.map(h=>h[0]==='HNGE'?['SPXC',.4746,158.04]:h);save('port',o)}}
 let key=load('key',''),port=load('port',START),watch=load('watch',WATCH),q={},tick={},trail=[],news=new Map(),told=load('told',{}),sock,retry=0,timers=[],open=null,gen=0,paused=0;
 const syms=()=>[...new Set([...port.h.map(h=>h[0]),...watch])].slice(0,50);
 function spark(a){if(!a||a.length<2)return'<svg></svg>';const lo=Math.min(...a),hi=Math.max(...a),d=hi-lo||1;return`<svg viewBox="0 0 64 26" aria-hidden="true"><path d="${a.map((v,i)=>(i?'L':'M')+(i/(a.length-1)*62+1).toFixed(1)+' '+(23-(v-lo)/d*20).toFixed(1)).join('')}" fill="none" stroke="${a.at(-1)>=a[0]?'var(--up)':'var(--dn)'}" stroke-width="1.7"/></svg>`}
